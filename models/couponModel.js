@@ -76,6 +76,15 @@ const couponSchema = new mongoose.Schema(
       },
     ],
 
+    // Empty array = applicable to all package types
+    // Example: ["Exam Voucher"] → discount applies to exam vouchers only
+    applicablePackageTypes: [
+      {
+        type: String,
+        enum: ["Bundle", "Exam Voucher", "Practice Test", "Courseware"],
+      },
+    ],
+
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Admin",

@@ -99,6 +99,35 @@ const validateCoupon = async ({ couponCode, subtotal, items }) => {
     }
   }
 
+  // Package-restricted coupons only discount the eligible lines
+  const packageTypes = coupon.applicablePackageTypes || [];
+  if (packageTypes.length > 0) {
+    const eligibleItems = items.filter(
+      (item) =>
+        packageTypes.includes(item.packageType) &&
+        (coupon.applicableCourses.length === 0 ||
+          coupon.applicableCourses.some(
+            (courseId) => courseId.toString() === item.course.toString(),
+          )),
+    );
+
+    if (eligibleItems.length === 0) {
+      throw new CheckoutError(
+        `Coupon valid only for ${packageTypes.join(", ")}`,
+      );
+    }
+
+    const eligibleSubtotal = eligibleItems.reduce(
+      (sum, item) => sum + item.total,
+      0,
+    );
+
+    return {
+      coupon,
+      discount: calculateDiscount(coupon, eligibleSubtotal),
+    };
+  }
+
   return {
     coupon,
     discount: calculateDiscount(coupon, subtotal),
